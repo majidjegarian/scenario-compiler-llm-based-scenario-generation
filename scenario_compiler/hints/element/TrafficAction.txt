@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Creates, removes, or controls background traffic.
+
+REQUIRED WHEN
+Scenario includes non-explicit traffic participants.
+
+OPTIONAL WHEN
+Only explicitly defined entities exist.
+
+COMMON FAILURE IF OMITTED
+Traffic-dependent scenarios appear empty.
+
+CHILD EXPECTATION
+TrafficSourceAction, TrafficSinkAction, TrafficAreaAction, or TrafficSwarmAction.

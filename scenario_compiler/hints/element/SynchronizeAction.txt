@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Synchronizes motion between entities.
+
+REQUIRED WHEN
+Coordinated motion is required.
+
+OPTIONAL WHEN
+Entities act independently.
+
+COMMON FAILURE IF OMITTED
+Entities desynchronize unintentionally.
+
+CHILD EXPECTATION
+Target positions and master entity.

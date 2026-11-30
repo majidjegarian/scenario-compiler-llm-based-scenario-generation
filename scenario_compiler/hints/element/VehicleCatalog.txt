@@ -1,0 +1,24 @@
+Guidelines:
+
+The VehicleCatalog element of type VehicleCatalogLocation should only be added if vehicles are sourced from an external catalog.
+
+If the scenario explicitly defines all vehicle attributes (e.g., speed, position, axles, acceleration) inside the scenario, do not add VehicleCatalog.
+
+If a catalog reference is necessary for reusable vehicle templates, then VehicleCatalog should be included.
+
+When to include VehicleCatalog:
+
+If the description states "Vehicles are selected from a predefined catalog" -> Add VehicleCatalog.
+
+If the scenario refers to standardized vehicle templates or shared vehicle data, then a catalog location is justified.
+
+When NOT to include VehicleCatalog:
+
+Do not add it if the vehicles are fully defined in the scenario.
+
+Do not assume a catalog is needed just because vehicles exist.
+
+Avoid adding VehicleCatalogLocation unless the scenario specifies the use of a catalog.
+
+Final rule:
+If the scenario fully describes the vehicles without requiring external templates, do not add VehicleCatalogLocation under CatalogLocations. Only add it when a predefined vehicle catalog is explicitly mentioned.

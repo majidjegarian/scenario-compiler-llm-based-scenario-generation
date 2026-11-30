@@ -1,0 +1,40 @@
+SEMANTIC ROLE
+Defines initialization actions for a specific entity.
+
+REQUIRED WHEN
+If the scenario contains any entities, at least one <Private> element MUST be created.
+Each entity that participates in the scenario SHOULD have its own <Private> block.
+
+OPTIONAL WHEN
+Only when the scenario contains no entities (rare in practice).
+
+FUNCTIONAL REQUIREMENT
+<Private> is the ONLY legal place where entity-specific initialization is performed
+at simulation start (e.g. positioning, initial speed, controller assignment).
+
+MANDATORY ACTION POLICY
+If entity position, lane, route, or initial speed are provided in the YAML or XML,
+you MUST create a <Private> block and include corresponding actions.
+
+TYPICAL INITIALIZATION CHAIN
+Private
+ └── PrivateAction
+      └── TeleportAction
+           └── Position
+
+ABSOLUTE PROHIBITIONS
+Do NOT skip <Private> when entities exist.
+Do NOT move teleport or initial speed actions into Story/Act/Event.
+Do NOT leave <Private> empty.
+
+COMMON FAILURE IF OMITTED
+- Entities spawn at undefined positions
+- Ego not visible in simulation
+- Simulator error: “Failed to find / place object”
+- Scenario loads but nothing moves
+
+CHILD EXPECTATION
+<Private> MUST contain at least one <PrivateAction>.
+
+ADDITIONAL RULE
+The attribute entityRef MUST match the name of an existing entity.

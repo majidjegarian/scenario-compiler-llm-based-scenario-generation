@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Controls entity visibility to sensors or graphics.
+
+REQUIRED WHEN
+Sensor perception is tested.
+
+OPTIONAL WHEN
+Visibility is irrelevant.
+
+COMMON FAILURE IF OMITTED
+Perception tests are invalid.
+
+CHILD EXPECTATION
+Visibility attributes and optional sensor references.

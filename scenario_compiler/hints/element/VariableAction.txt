@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Sets or modifies user-defined variables.
+
+REQUIRED WHEN
+Scenario logic uses variables.
+
+OPTIONAL WHEN
+No variables are defined.
+
+COMMON FAILURE IF OMITTED
+Variable-driven conditions never change.
+
+CHILD EXPECTATION
+SetAction or ModifyAction.

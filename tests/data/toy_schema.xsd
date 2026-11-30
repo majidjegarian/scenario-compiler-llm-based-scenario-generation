@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small schema in the style of OpenSCENARIO, written for the tests. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<xsd:element name="OpenSCENARIO" type="OpenScenario"/>
+	<xsd:simpleType name="parameter">
+		<xsd:restriction base="xsd:string">
+			<xsd:pattern value="[$][A-Za-z_][A-Za-z0-9_]*"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="Double">
+		<xsd:union memberTypes="parameter xsd:double"/>
+	</xsd:simpleType>
+	<xsd:simpleType name="String">
+		<xsd:union memberTypes="parameter xsd:string"/>
+	</xsd:simpleType>
+	<xsd:simpleType name="UnsignedShort">
+		<xsd:union memberTypes="parameter xsd:unsignedShort"/>
+	</xsd:simpleType>
+	<xsd:simpleType name="VehicleCategory">
+		<xsd:union>
+			<xsd:simpleType>
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="car"/>
+					<xsd:enumeration value="truck"/>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:simpleType>
+				<xsd:restriction base="parameter"/>
+			</xsd:simpleType>
+		</xsd:union>
+	</xsd:simpleType>
+	<xsd:complexType name="OpenScenario">
+		<xsd:sequence>
+			<xsd:element name="FileHeader" type="FileHeader"/>
+			<xsd:group ref="ScenarioDefinition"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="ScenarioDefinition">
+		<xsd:sequence>
+			<xsd:element name="Entities" type="Entities"/>
+			<xsd:element name="StopTrigger" type="Trigger" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:complexType name="FileHeader">
+		<xsd:sequence>
+			<xsd:element name="License" type="License" minOccurs="0"/>
+		</xsd:sequence>
+		<xsd:attribute name="author" type="String"/>
+		<xsd:attribute name="description" type="String" use="required"/>
+		<xsd:attribute name="revMajor" type="UnsignedShort" use="required"/>
+	</xsd:complexType>
+	<xsd:complexType name="License">
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:string">
+				<xsd:attribute name="name" type="String" use="required"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="Entities">
+		<xsd:sequence>
+			<xsd:element name="ScenarioObject" type="ScenarioObject" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ScenarioObject">
+		<xsd:sequence>
+			<xsd:group ref="EntityObject"/>
+		</xsd:sequence>
+		<xsd:attribute name="name" type="String" use="required"/>
+	</xsd:complexType>
+	<xsd:group name="EntityObject">
+		<xsd:choice>
+			<xsd:element name="CatalogReference" type="CatalogReference"/>
+			<xsd:element name="Vehicle" type="Vehicle"/>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:complexType name="CatalogReference">
+		<xsd:attribute name="catalogName" type="String" use="required"/>
+	</xsd:complexType>
+	<xsd:complexType name="Vehicle">
+		<xsd:all>
+			<xsd:element name="ParameterDeclarations" type="ParameterDeclarations" minOccurs="0"/>
+			<xsd:element name="Performance" type="Performance"/>
+		</xsd:all>
+		<xsd:attribute name="name" type="String" use="required"/>
+		<xsd:attribute name="vehicleCategory" type="VehicleCategory" use="required"/>
+	</xsd:complexType>
+	<xsd:complexType name="ParameterDeclarations">
+		<xsd:sequence>
+			<xsd:element name="ParameterDeclaration" type="ParameterDeclaration" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ParameterDeclaration">
+		<xsd:attribute name="name" type="String" use="required"/>
+	</xsd:complexType>
+	<xsd:complexType name="Performance">
+		<xsd:attribute name="maxSpeed" type="Double" use="required"/>
+	</xsd:complexType>
+	<xsd:complexType name="Trigger">
+		<xsd:sequence>
+			<xsd:element name="Condition" type="Condition" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Condition">
+		<xsd:choice>
+			<xsd:element name="CompositeCondition" type="Condition"/>
+			<xsd:element name="SimulationTimeCondition" type="SimulationTimeCondition"/>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:complexType name="SimulationTimeCondition">
+		<xsd:attribute name="value" type="Double" use="required"/>
+	</xsd:complexType>
+</xsd:schema>

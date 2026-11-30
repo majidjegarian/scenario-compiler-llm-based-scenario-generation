@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Defines when the scenario or story ends.
+
+REQUIRED WHEN
+Scenario has a defined termination (collision, timeout, success).
+
+OPTIONAL WHEN
+Open-ended scenarios.
+
+COMMON FAILURE IF OMITTED
+Scenario never terminates.
+
+CHILD EXPECTATION
+Contains Conditions such as CollisionCondition or SimulationTimeCondition.

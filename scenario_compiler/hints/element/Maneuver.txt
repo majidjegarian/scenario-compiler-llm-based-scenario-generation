@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Logical container for Events describing entity behavior.
+
+REQUIRED WHEN
+ManeuverGroup exists.
+
+OPTIONAL WHEN
+Never inside ManeuverGroup.
+
+COMMON FAILURE IF OMITTED
+No executable events.
+
+CHILD EXPECTATION
+Contains one or more Events.

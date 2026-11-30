@@ -1,0 +1,51 @@
+SEMANTIC ROLE
+Represents a single concrete initialization action applied to the referenced entity.
+
+REQUIRED WHEN
+A <Private> element exists. Every <Private> block MUST contain at least one <PrivateAction>.
+
+OPTIONAL WHEN
+Never inside <Private>.
+
+FUNCTIONAL REQUIREMENT
+<PrivateAction> is responsible for placing the entity in the world and setting its
+initial motion state before simulation time starts.
+
+MANDATORY INITIALIZATION POLICY
+During <Init>, the preferred and default action is:
+
+<PrivateAction>
+  <TeleportAction>
+    <Position>...</Position>
+  </TeleportAction>
+</PrivateAction>
+
+This must be created whenever:
+- an initial position is specified, OR
+- lane/road coordinates are provided, OR
+- the entity must be visible at simulation start.
+
+ALLOWED ACTION TYPES DURING INIT
+- TeleportAction  (strongly preferred default)
+- RoutingAction
+- AssignControllerAction
+- Longitudinal/SpeedAction (initial speed only)
+
+PROHIBITED DURING INIT
+- actions that assume movement over time
+- actions that depend on triggers
+- leaving the entity unplaced
+
+COMMON FAILURE IF OMITTED
+- Ego exists but is not placed on road
+- entities spawn at 0,0,0 or NaN
+- simulator errors: “entity not placed”, “not found”
+- empty scenes with only road geometry visible
+
+CHILD EXPECTATION
+Exactly one concrete action must be provided, typically TeleportAction followed
+(optionally) by an initial SpeedAction.
+
+DECISION RULE
+If the YAML contains teleport, initial pose, lane position, s/t values, or heading,
+you MUST generate TeleportAction here.

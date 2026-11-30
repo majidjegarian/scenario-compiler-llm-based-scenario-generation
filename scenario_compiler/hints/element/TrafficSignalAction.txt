@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Sets or controls traffic signal behavior.
+
+REQUIRED WHEN
+Traffic lights influence entity behavior or scenario outcome.
+
+OPTIONAL WHEN
+No traffic signals are involved.
+
+COMMON FAILURE IF OMITTED
+Vehicles ignore signal logic.
+
+CHILD EXPECTATION
+Controller action or state action.

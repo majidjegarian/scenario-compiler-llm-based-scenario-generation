@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Atomic behavior that happens when triggered.
+
+REQUIRED WHEN
+Any action is to occur over time.
+
+OPTIONAL WHEN
+Never in dynamic scenarios.
+
+COMMON FAILURE IF OMITTED
+Maneuver does nothing.
+
+CHILD EXPECTATION
+Must contain at least one Action and a StartTrigger.

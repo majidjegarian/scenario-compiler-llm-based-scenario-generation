@@ -1,0 +1,24 @@
+When the input describes a complete simulation setup with dynamic interactions, the LLM should choose ScenarioDefinition.
+
+ScenarioDefinition represents a complete driving scenario and consists of:
+- ParameterDeclarations: optional parameters affecting the scenario.
+- CatalogLocations: references to predefined catalogs (e.g., vehicle models, environment conditions).
+- RoadNetwork: the road layout, usually defined externally (e.g., an OpenDRIVE file).
+- Entities: participating vehicles, pedestrians, and objects.
+- Storyboard: the core of the scenario:
+
+Defines actions, events, and conditions over time.
+
+Specifies how entities interact dynamically.
+
+Defines the success and termination conditions (e.g., collision ends scenario).
+
+How to recognize ScenarioDefinition:
+
+If the input describes a driving situation with vehicle interactions (e.g., "The ego vehicle moves at 20 m/s and adjusts speed dynamically"), it belongs here.
+
+If it includes triggers, conditions, or phases defining what happens over time, it's a scenario.
+
+If the environment (weather, road network) is actively involved in the simulation, it's likely a scenario.
+
+If the input text contains these elements, the correct choice is ScenarioDefinition.

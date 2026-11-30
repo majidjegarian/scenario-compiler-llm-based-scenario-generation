@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scenario-compiler-llm-based-scenario-generation"
+version = "1.0.0"
+description = "LLM-assisted compiler from concrete driving scenarios to ASAM OpenSCENARIO XML"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["anytree>=2.12", "ollama>=0.4", "xmltodict>=0.13"]
+
+[project.optional-dependencies]
+dev = ["ruff", "xmlschema"]
+
+[project.scripts]
+scenario-compiler = "scenario_compiler.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["scenario_compiler*"]
+
+[tool.setuptools.package-data]
+scenario_compiler = ["hints/*/*.txt"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["fine_tuning", "scenario_compiler", "tests"]

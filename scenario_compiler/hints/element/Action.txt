@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Defines what actually happens (speed change, lane change, braking, teleport, etc.).
+
+REQUIRED WHEN
+Event exists.
+
+OPTIONAL WHEN
+Never.
+
+COMMON FAILURE IF OMITTED
+Trigger fires but nothing happens.
+
+CHILD EXPECTATION
+One concrete action type (Longitudinal, Lateral, Routing, Controller, etc.).

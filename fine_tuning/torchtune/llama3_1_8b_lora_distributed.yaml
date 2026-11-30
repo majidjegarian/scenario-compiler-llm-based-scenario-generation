@@ -1,0 +1,77 @@
+# LoRA fine-tuning of Llama 3.1 8B on the annotated scenario dataset, one JUWELS Booster node (4x A100 40 GB).
+# Paths and run settings are overridden from fine_tuning/slurm/torchtune_lora.sbatch, e.g.
+#   tune run --nproc_per_node 4 lora_finetune_distributed --config <this file> \
+#     checkpointer.checkpoint_dir=<Llama-3.1-8B> tokenizer.path=<Llama-3.1-8B>/original/tokenizer.model \
+#     dataset.data_files=<data>/xosc_dataset.json output_dir=<out>
+# JUWELS runs: xosc 10 epochs with gradient accumulation 16; xodr 50 epochs with accumulation 1.
+
+output_dir: ./checkpoints/xosc_json
+
+tokenizer:
+  _component_: torchtune.models.llama3.llama3_tokenizer
+  path: /path/to/Llama-3.1-8B/original/tokenizer.model
+  max_seq_len: null
+
+model:
+  _component_: torchtune.models.llama3_1.lora_llama3_1_8b
+  lora_attn_modules: ['q_proj', 'v_proj']
+  apply_lora_to_mlp: False
+  apply_lora_to_output: False
+  lora_rank: 8
+  lora_alpha: 16
+  lora_dropout: 0.0
+
+checkpointer:
+  _component_: torchtune.training.FullModelHFCheckpointer
+  checkpoint_dir: /path/to/Llama-3.1-8B
+  checkpoint_files: [
+    model-00001-of-00004.safetensors,
+    model-00002-of-00004.safetensors,
+    model-00003-of-00004.safetensors,
+    model-00004-of-00004.safetensors
+  ]
+  recipe_checkpoint: null
+  output_dir: ${output_dir}
+  model_type: LLAMA3
+resume_from_checkpoint: False
+# Also save the merged model, which Ollama can import (see fine_tuning/ollama/Modelfile).
+save_adapter_weights_only: False
+
+# Alpaca columns (instruction, input, output) from fine_tuning/build_dataset.py; csv works as well.
+dataset:
+  _component_: torchtune.datasets.alpaca_cleaned_dataset
+  source: json
+  data_files: data/datasets/xosc_dataset.json
+seed: null
+shuffle: True
+batch_size: 1
+
+optimizer:
+  _component_: torch.optim.AdamW
+  fused: True
+  weight_decay: 0.01
+  lr: 3e-4
+lr_scheduler:
+  _component_: torchtune.modules.get_cosine_schedule_with_warmup
+  num_warmup_steps: 100
+
+loss:
+  _component_: torchtune.modules.loss.CEWithChunkedOutputLoss
+
+epochs: 10
+max_steps_per_epoch: null
+gradient_accumulation_steps: 16
+compile: False
+
+# Compute nodes are offline: W&B writes locally; sync later with fine_tuning/slurm/wandb_sync.sh.
+metric_logger:
+  _component_: torchtune.training.metric_logging.WandBLogger
+  project: scenario_compiler_annotated_dataset
+  name: xosc_4gpu_json
+  log_dir: ${output_dir}
+  mode: offline
+log_every_n_steps: 5
+
+device: cuda
+dtype: bf16
+enable_activation_checkpointing: True

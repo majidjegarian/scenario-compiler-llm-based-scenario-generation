@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Removes traffic entities from the simulation.
+
+REQUIRED WHEN
+Traffic should disappear or be bounded.
+
+OPTIONAL WHEN
+Traffic persists indefinitely.
+
+COMMON FAILURE IF OMITTED
+Traffic accumulates endlessly.
+
+CHILD EXPECTATION
+Position and radius.

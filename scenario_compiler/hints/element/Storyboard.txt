@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Top-level container for everything that happens over time in the scenario.
+
+REQUIRED WHEN
+Always. A scenario without a Storyboard cannot execute any behavior.
+
+OPTIONAL WHEN
+Never.
+
+COMMON FAILURE IF OMITTED
+No initialization, no behavior, no termination.
+
+CHILD EXPECTATION
+Must contain Init and may contain one or more Stories and/or a StopTrigger.

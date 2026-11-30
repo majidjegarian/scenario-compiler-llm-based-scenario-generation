@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Changes scenario parameters during execution.
+
+REQUIRED WHEN
+Scenario logic depends on parameters or variables.
+
+OPTIONAL WHEN
+No runtime parameter changes are needed.
+
+COMMON FAILURE IF OMITTED
+Parameter-based logic never changes.
+
+CHILD EXPECTATION
+SetAction or ModifyAction.

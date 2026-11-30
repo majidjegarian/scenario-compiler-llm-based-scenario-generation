@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Detects physical contact between entities.
+
+REQUIRED WHEN
+Scenario ends on crash or validates collision behavior.
+
+OPTIONAL WHEN
+No collision is relevant.
+
+COMMON FAILURE IF OMITTED
+Collision scenarios never terminate or validate.
+
+CHILD EXPECTATION
+References at least one entity.

@@ -1,0 +1,48 @@
+SEMANTIC ROLE
+Collects all initialization actions that are executed BEFORE simulation time starts.
+
+REQUIRED WHEN
+Always inside <Init>.
+
+OPTIONAL WHEN
+Never. If <Init> exists, <Actions> MUST exist.
+
+FUNCTIONAL REQUIREMENT
+<Actions> must actually initialize the scenario.
+An empty <Actions/> element is NOT acceptable unless explicitly stated by the user.
+
+MANDATORY CONTENT POLICY
+If any entities are defined in <Entities>,
+<Actions> MUST contain at least one <Private> element
+to initialize those entities.
+
+TYPICAL INITIALIZATION CHAIN
+Init
+ └── Actions
+      └── Private
+           └── PrivateAction
+                └── TeleportAction
+                     └── Position
+
+ALLOWED ACTION TYPES
+- GlobalAction (e.g., environment, traffic, parameters)
+- Private (entity-specific initialization)
+- UserDefinedAction (custom simulator action)
+
+PRIORITY RULE
+When entity positions or initial speeds are specified,
+Private initialization actions take precedence and MUST be generated.
+
+COMMON FAILURE IF OMITTED
+- Entities exist but are never positioned on the road
+- Ego not visible in simulation
+- Simulator error: “entity not placed / no init action”
+
+CHILD EXPECTATION
+At least one of:
+- GlobalAction
+- Private   ← REQUIRED when entities exist
+- UserDefinedAction
+
+DECISION RULE
+Do NOT answer “0” for Private when entities require teleport, route assignment, or initial speed.

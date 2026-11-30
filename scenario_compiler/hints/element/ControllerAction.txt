@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Assigns or overrides entity controllers.
+
+REQUIRED WHEN
+Controller logic affects behavior.
+
+OPTIONAL WHEN
+Default controllers are acceptable.
+
+COMMON FAILURE IF OMITTED
+Entity behavior is uncontrolled or wrong.
+
+CHILD EXPECTATION
+AssignControllerAction or OverrideControllerValueAction.

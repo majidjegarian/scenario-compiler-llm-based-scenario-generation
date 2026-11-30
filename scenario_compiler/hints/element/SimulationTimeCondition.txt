@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Triggers based on simulation time.
+
+REQUIRED WHEN
+Time-based start or end is needed.
+
+OPTIONAL WHEN
+Behavior depends only on spatial or entity-based conditions.
+
+COMMON FAILURE IF OMITTED
+Scenario timing is uncontrolled.
+
+CHILD EXPECTATION
+Defines comparison rule and time value.

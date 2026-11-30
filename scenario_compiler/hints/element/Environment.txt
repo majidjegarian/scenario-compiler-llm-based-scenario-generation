@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Concrete definition of environmental conditions.
+
+REQUIRED WHEN
+EnvironmentAction is used without catalog reference.
+
+OPTIONAL WHEN
+Environment is referenced from a catalog.
+
+COMMON FAILURE IF OMITTED
+Incomplete or invalid environment setup.
+
+CHILD EXPECTATION
+May define TimeOfDay, Weather, RoadCondition.

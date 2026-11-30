@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Controls path or route following.
+
+REQUIRED WHEN
+Entity follows a route or trajectory.
+
+OPTIONAL WHEN
+Entity motion is implicit or static.
+
+COMMON FAILURE IF OMITTED
+Entity has no path guidance.
+
+CHILD EXPECTATION
+AssignRouteAction, FollowTrajectoryAction, or RandomRouteAction.

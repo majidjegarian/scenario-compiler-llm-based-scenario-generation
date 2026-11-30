@@ -1,0 +1,20 @@
+When the input describes reusable assets (not a full scenario), the LLM should choose CatalogDefinition.
+
+CatalogDefinition stores reusable elements that can be referenced in different scenarios. It includes:
+- Vehicles: car models with attributes like max speed, acceleration, and braking.
+- Controllers: how a vehicle is controlled (e.g., automated or human driver).
+- Pedestrians: pedestrian attributes like walking speed.
+- MiscObjects: other objects such as traffic signs, cones, or obstacles.
+- Environment: predefined weather conditions like sun intensity, wind, or rain.
+- Maneuvers and Trajectories: reusable movement patterns for vehicles.
+- Routes: predefined paths that vehicles or pedestrians follow.
+
+How to recognize CatalogDefinition:
+
+If the input only defines objects, vehicles, weather, or trajectories, it belongs here.
+
+If there is no mention of a timeline, triggers, or conditions, it's a catalog.
+
+If the description does not include a RoadNetwork or Storyboard, it's likely a catalog.
+
+If the input text contains these elements, the correct choice is CatalogDefinition.

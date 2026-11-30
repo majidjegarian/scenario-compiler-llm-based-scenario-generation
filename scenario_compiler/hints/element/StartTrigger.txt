@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Defines when an Act or Event begins.
+
+REQUIRED WHEN
+Act or Event exists.
+
+OPTIONAL WHEN
+Never.
+
+COMMON FAILURE IF OMITTED
+Behavior never starts.
+
+CHILD EXPECTATION
+Contains one or more Conditions.

@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Defines traffic behavior within a spatial area.
+
+REQUIRED WHEN
+Traffic should be distributed over a region.
+
+OPTIONAL WHEN
+Traffic is point-based.
+
+COMMON FAILURE IF OMITTED
+Traffic does not cover intended area.
+
+CHILD EXPECTATION
+TrafficArea and TrafficDistribution.

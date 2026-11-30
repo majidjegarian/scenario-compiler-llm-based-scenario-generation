@@ -1,0 +1,19 @@
+# Starting point for serving a fine-tuned checkpoint to the compiler through Ollama.
+# torchtune writes the merged model in Hugging Face format to <output_dir>/epoch_<N>;
+# copy the base model's tokenizer files into that folder, adjust FROM, then
+#   ollama create scenario-compiler-8b -f fine_tuning/ollama/Modelfile
+#   python -m scenario_compiler run ... --model scenario-compiler-8b
+FROM ../../checkpoints/xosc_json/epoch_9
+
+# Alpaca layout used during fine-tuning.
+TEMPLATE """Below is an instruction that describes a task. Write a response that appropriately completes the request.
+
+### Instruction:
+{{ if .System }}{{ .System }}
+
+{{ end }}{{ .Prompt }}
+
+### Response:
+"""
+PARAMETER stop "### Instruction:"
+PARAMETER temperature 0

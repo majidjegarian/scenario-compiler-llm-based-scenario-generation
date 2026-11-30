@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Controls forward/backward motion of an entity.
+
+REQUIRED WHEN
+Speed, braking, or distance control is needed.
+
+OPTIONAL WHEN
+Entity remains stationary longitudinally.
+
+COMMON FAILURE IF OMITTED
+Vehicle never accelerates or decelerates.
+
+CHILD EXPECTATION
+SpeedAction, LongitudinalDistanceAction, or SpeedProfileAction.

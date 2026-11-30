@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Groups maneuvers applied to one or more actors.
+
+REQUIRED WHEN
+Entities perform actions over time.
+
+OPTIONAL WHEN
+No dynamic entity behavior exists.
+
+COMMON FAILURE IF OMITTED
+Acts trigger but perform no actions.
+
+CHILD EXPECTATION
+Contains Maneuver and actor references.

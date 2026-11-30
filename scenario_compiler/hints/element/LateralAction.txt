@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Controls lateral motion relative to lanes or other entities.
+
+REQUIRED WHEN
+Lane changes or lateral offsets occur.
+
+OPTIONAL WHEN
+Straight-line driving only.
+
+COMMON FAILURE IF OMITTED
+Lane changes never happen.
+
+CHILD EXPECTATION
+LaneChangeAction, LaneOffsetAction, or LateralDistanceAction.

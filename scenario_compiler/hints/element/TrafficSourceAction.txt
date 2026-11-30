@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Spawns traffic entities over time at a defined location.
+
+REQUIRED WHEN
+Traffic should appear dynamically.
+
+OPTIONAL WHEN
+Traffic is static or pre-defined.
+
+COMMON FAILURE IF OMITTED
+No traffic is generated.
+
+CHILD EXPECTATION
+Position, rate, radius, and traffic definition.

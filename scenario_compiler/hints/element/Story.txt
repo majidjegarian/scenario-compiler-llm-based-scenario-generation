@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Groups time-evolving behavior in the scenario.
+
+REQUIRED WHEN
+Scenario contains motion, interaction, maneuvers, triggers, or collisions.
+
+OPTIONAL WHEN
+Scenario is purely static with no time evolution.
+
+COMMON FAILURE IF OMITTED
+Scenario has no executable behavior.
+
+CHILD EXPECTATION
+Must contain at least one Act.

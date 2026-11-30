@@ -1,0 +1,47 @@
+SEMANTIC ROLE
+Instantly places the entity at a specific position before simulation starts.
+
+REQUIRED WHEN
+Any initial position, lane position, road position, or teleport instruction is present
+in the YAML or implied by the scenario (e.g., Ego must start somewhere).
+
+DEFAULT POLICY
+TeleportAction is the PRIMARY and DEFAULT initialization method for entities.
+If unsure how to initialize an entity, use TeleportAction.
+
+OPTIONAL WHEN
+Only when the user explicitly states that the simulator or controller will spawn
+the entity externally. This is rare and should not be assumed.
+
+FUNCTIONAL REQUIREMENT
+TeleportAction MUST contain exactly one <Position> element.
+
+MANDATORY STRUCTURE
+<PrivateAction>
+  <TeleportAction>
+    <Position>...</Position>
+  </TeleportAction>
+</PrivateAction>
+
+ACCEPTABLE POSITION TYPES
+- LanePosition
+- RoadPosition
+- WorldPosition
+
+PROHIBITED PATTERNS
+- Missing <Position>
+- Position placed outside TeleportAction
+- TeleportAction created inside events instead of Init
+
+COMMON FAILURE IF OMITTED
+- entity is created but not visible
+- ego never appears on road
+- simulator errors regarding object placement
+- scenario renders only the road network
+
+CHILD EXPECTATION
+Exactly one <Position> element must be present.
+
+DECISION RULE
+If you are generating a scenario with any entities (e.g., Ego),
+you SHOULD create a TeleportAction in Init unless explicitly told otherwise.

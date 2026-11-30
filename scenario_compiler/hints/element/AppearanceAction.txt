@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Controls visual state such as lights or animations.
+
+REQUIRED WHEN
+Visual signaling or animations matter.
+
+OPTIONAL WHEN
+Pure kinematic behavior only.
+
+COMMON FAILURE IF OMITTED
+Scenario lacks visual cues.
+
+CHILD EXPECTATION
+LightStateAction or AnimationAction.

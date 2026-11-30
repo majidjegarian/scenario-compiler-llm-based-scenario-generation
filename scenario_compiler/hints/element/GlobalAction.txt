@@ -1,0 +1,16 @@
+GlobalAction
+
+SEMANTIC ROLE
+Defines actions that affect the global simulation state rather than a single entity.
+
+REQUIRED WHEN
+The scenario initializes environment, traffic, infrastructure, parameters, or monitors.
+
+OPTIONAL WHEN
+All initialization is entity-specific.
+
+COMMON FAILURE IF OMITTED
+Global state (weather, traffic, signals) is missing or inconsistent.
+
+CHILD EXPECTATION
+One concrete global action (EnvironmentAction, TrafficAction, InfrastructureAction, etc.).

@@ -1,0 +1,9 @@
+torch
+torchao
+torchtune
+transformers
+datasets
+peft
+wandb
+# JSC torchrun wrapper, only needed on JUWELS
+torchrun_jsc

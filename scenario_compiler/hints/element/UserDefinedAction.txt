@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Executes simulator-specific or custom commands.
+
+REQUIRED WHEN
+Custom simulator integration is needed.
+
+OPTIONAL WHEN
+Pure OpenSCENARIO behavior is sufficient.
+
+COMMON FAILURE IF OMITTED
+Custom logic is not executed.
+
+CHILD EXPECTATION
+CustomCommandAction.

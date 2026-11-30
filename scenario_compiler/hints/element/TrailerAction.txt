@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Connects or disconnects trailers.
+
+REQUIRED WHEN
+Trailer behavior is part of the scenario.
+
+OPTIONAL WHEN
+No trailers exist.
+
+COMMON FAILURE IF OMITTED
+Trailer state is incorrect.
+
+CHILD EXPECTATION
+ConnectTrailerAction or DisconnectTrailerAction.

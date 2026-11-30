@@ -1,0 +1,39 @@
+SEMANTIC ROLE
+Defines all initialization that must be completed BEFORE simulation time starts.
+
+REQUIRED WHEN
+Always. The <Init> block is mandatory in every valid scenario.
+
+OPTIONAL WHEN
+Never.
+
+FUNCTIONAL REQUIREMENT
+All entities must exist in the world and be placed at valid positions
+before any Story / Act / Maneuver / Event execution may begin.
+
+MANDATORY INITIALIZATION PATTERN
+Init
+ └── Actions
+      └── Private (for each entity)
+           └── PrivateAction
+                └── TeleportAction
+                     └── Position
+
+COMMON FAILURE IF OMITTED
+- Entities are created but never placed on the road
+- Ego cannot be teleported
+- Scenario runs with empty world
+- Simulator error: “Failed to find object” or “Entity not positioned”
+
+CHILD EXPECTATION
+Init MUST contain <Actions>.
+<Actions> MUST include <Private> for entity initialization when entities exist.
+
+DECISION RULE
+If the scenario defines any entities, <Init> MUST initialize them
+using TeleportAction in PrivateAction.
+
+ABSOLUTE PROHIBITION
+Do NOT leave Init empty.
+Do NOT postpone entity placement to Story/Act/Event.
+Do NOT omit TeleportAction when entity positions are specified.

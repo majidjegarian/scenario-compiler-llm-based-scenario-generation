@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Creates a swarm of traffic entities around a central object.
+
+REQUIRED WHEN
+Dense, local traffic behavior is needed.
+
+OPTIONAL WHEN
+Traffic is sparse or linear.
+
+COMMON FAILURE IF OMITTED
+No surrounding traffic context.
+
+CHILD EXPECTATION
+CentralObject and swarm geometry.

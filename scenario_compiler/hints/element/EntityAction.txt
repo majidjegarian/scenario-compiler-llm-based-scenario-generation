@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Adds or removes scenario entities at simulation start.
+
+REQUIRED WHEN
+Entities are not pre-existing in the simulation.
+
+OPTIONAL WHEN
+All entities already exist externally.
+
+COMMON FAILURE IF OMITTED
+Referenced entities do not exist.
+
+CHILD EXPECTATION
+Typically AddEntityAction with initial Position.

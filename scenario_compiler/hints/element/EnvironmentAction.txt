@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Initializes weather, lighting, time of day, and road surface conditions.
+
+REQUIRED WHEN
+Scenario mentions weather, time of day, visibility, friction, or precipitation.
+
+OPTIONAL WHEN
+Default environment is acceptable.
+
+COMMON FAILURE IF OMITTED
+Scenario semantics contradict intended weather or road conditions.
+
+CHILD EXPECTATION
+Must define or reference an Environment.

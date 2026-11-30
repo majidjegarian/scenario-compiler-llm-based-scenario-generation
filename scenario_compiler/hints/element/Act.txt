@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Defines a sequence of behavior active during a specific phase.
+
+REQUIRED WHEN
+Story exists.
+
+OPTIONAL WHEN
+Never inside a Story.
+
+COMMON FAILURE IF OMITTED
+Story exists but never executes.
+
+CHILD EXPECTATION
+Must contain ManeuverGroup and StartTrigger.

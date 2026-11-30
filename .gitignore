@@ -1,0 +1,37 @@
+# Python
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ruff_cache/
+
+# OS / editors
+.DS_Store
+__MACOSX/
+.vscode/
+.idea/
+
+# Local settings and secrets
+.env
+.env.*
+
+# ASAM schemas (copyright ASAM e.V.; download them yourself, see schemas/README.md)
+schemas/*
+!schemas/README.md
+
+# Datasets, models and run outputs
+/data/
+/checkpoints/
+/results/
+/outputs/
+wandb/
+*.safetensors
+
+# Logs (SLURM, Ollama, vLLM, GPU monitoring)
+*.log
+*.out
+*.err
+gpu-usage-*.csv
+vllm-logs-*/

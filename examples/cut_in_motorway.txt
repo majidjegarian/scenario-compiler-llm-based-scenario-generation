@@ -1,0 +1,38 @@
+Scenario Description: On a straight two-lane motorway, the ego vehicle drives at 27.8 m/s in the right lane. A second vehicle (V1) drives in the left lane 20 m ahead of the ego vehicle and changes into the ego lane 4 s after the start. The scenario checks whether the ego vehicle keeps a safe distance after the cut-in.
+
+Road Network:
+- OpenDRIVE file: straight_motorway_2_lanes.xodr
+- Road ID 1, straight, 500 m long, two lanes in driving direction (lane -1 right, lane -2 left), lane width 3.5 m
+- Speed limit: 33.3 m/s (120 km/h)
+- Driving rule: right-hand traffic
+
+Environment:
+- Date and time: 12 May 2025, 14:00
+- Weather: clear sky, no precipitation, sun intensity 50000 lux
+- Road condition: dry, friction scale factor 1.0
+
+Entities:
+
+Ego Vehicle:
+- Category: car
+- Initial position: road 1, lane -1, s = 50.0 m, offset 0.0 m, heading 0.0 rad
+- Initial speed: 27.8 m/s (100 km/h)
+- Performance: max speed 50.0 m/s, max acceleration 5.0 m/s2, max deceleration 9.0 m/s2
+- Dimensions: length 4.5 m, width 1.8 m, height 1.5 m
+
+V1 Vehicle:
+- Category: car
+- Initial position: road 1, lane -2, s = 70.0 m, offset 0.0 m, heading 0.0 rad
+- Initial speed: 25.0 m/s
+- Performance and dimensions: same as the ego vehicle
+
+Maneuvers and Events:
+- Ego vehicle: keeps 27.8 m/s in lane -1
+- V1: lane change from lane -2 to lane -1 with a sinusoidal shape over 3.0 s
+
+Triggers and Conditions:
+- Start of the V1 lane change: simulation time >= 4.0 s
+
+End Conditions:
+- Collision between the ego vehicle and V1, or
+- Simulation time >= 20.0 s

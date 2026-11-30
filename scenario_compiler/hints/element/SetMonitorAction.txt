@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Writes a value to a monitoring signal or diagnostic output.
+
+REQUIRED WHEN
+Scenario validates KPIs, internal signals, or test metrics.
+
+OPTIONAL WHEN
+No monitoring is required.
+
+COMMON FAILURE IF OMITTED
+Scenario produces no measurable outputs.
+
+CHILD EXPECTATION
+monitorRef and value.

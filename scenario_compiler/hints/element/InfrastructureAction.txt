@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Controls infrastructure elements such as traffic lights or road-side systems.
+
+REQUIRED WHEN
+Scenario involves traffic signals or infrastructure state changes.
+
+OPTIONAL WHEN
+No infrastructure is referenced.
+
+COMMON FAILURE IF OMITTED
+Traffic signal behavior does not match scenario intent.
+
+CHILD EXPECTATION
+TrafficSignalAction.

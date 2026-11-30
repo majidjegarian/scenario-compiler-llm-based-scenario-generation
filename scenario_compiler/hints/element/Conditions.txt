@@ -1,0 +1,14 @@
+SEMANTIC ROLE
+Boolean expressions that control triggering.
+
+REQUIRED WHEN
+Triggers are used.
+
+OPTIONAL WHEN
+Never inside triggers.
+
+COMMON FAILURE IF OMITTED
+Triggers cannot be evaluated.
+
+CHILD EXPECTATION
+At least one concrete condition.
