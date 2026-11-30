@@ -1,4 +1,4 @@
-# Single-GPU LoRA fine-tuning of Llama 3.1 8B (workstation with one RTX 4090, 24 GB).
+# Single-GPU LoRA fine-tuning of Llama 3.1 8B on the local-workstation (one RTX 4090, 24 GB).
 # Used to validate the torchtune setup on the public alpaca-cleaned dataset before moving to JUWELS.
 #   tune download meta-llama/Llama-3.1-8B --output-dir /path/to/Llama-3.1-8B --ignore-patterns "original/consolidated.00.pth"
 #   tune run lora_finetune_single_device --config <this file> \
@@ -62,7 +62,7 @@ compile: False
 metric_logger:
   _component_: torchtune.training.metric_logging.WandBLogger
   project: scenario_compiler_test_runs
-  name: workstation_alpaca
+  name: local-workstation_alpaca
   log_dir: ${output_dir}
 log_every_n_steps: 5
 

@@ -2,6 +2,14 @@
 
 Compiles a concrete driving scenario written in natural language into a schema-compliant ASAM OpenSCENARIO file, using schema-guided parsing and a fine-tuned LLM.
 
+## Highlights
+
+- **LLM system design.** The XSD drives a depth-first traversal, and the LLM only answers small questions that can be checked (how many, which alternative, which value). [How it works](#how-it-works)
+- **Results.** 0% out-of-schema tags, compared with 42–74% for general-purpose LLMs up to 70B; the share of filled values rises from 43% to 96% in the completion step. [Results](#results)
+- **Fine-tuning.** Llama 3.1 8B adapted with LoRA in torchtune, plus LoRA with DDP and full fine-tuning with FSDP in plain PyTorch, on a dataset of simulator-checked scenario descriptions. [Fine-tuning](#fine-tuning)
+- **HPC.** Slurm jobs on the JUWELS Booster supercomputer: multi-node training over InfiniBand, Ollama spread over four A100 GPUs, and Llama-3.1-405B served with vLLM on 8 nodes (32 GPUs). [Running on HPC](#running-on-hpc-juwels-booster)
+- **Engineering.** Installable package with a command line, benchmark scripts and evaluation metrics, unit tests that run without a model, CI, and a test that validates generated files against the official OpenSCENARIO schema. [Usage](#usage), [Tests](#tests)
+
 ## About the PhD thesis
 
 This repository is a component of my PhD thesis at the Institute of Product Engineering (IPEK), Karlsruhe Institute of Technology (KIT). The thesis develops an end-to-end framework that uses large language models to turn a natural-language request, such as *"design a critical scenario at an intersection"*, into a simulation-ready driving scenario for validating automated vehicles. A chatbot passes the request to three modules. The **Scenario Designer** creates an abstract scenario with actors, behaviors and environment. The **Scenario Developer** refines it into a parameter-complete concrete scenario. The **Scenario Compiler** writes standard-compliant ASAM OpenSCENARIO (.xosc) and OpenDRIVE (.xodr) files. The Scenario Developer is an AI agent that combines chain-of-thought reasoning with retrieval: it derives a step-by-step guideline from the standard, queries the documentation whenever its knowledge is insufficient, and applies the guideline to the abstract scenario. Because the standard is retrieved rather than hard-coded, the framework can follow different standards and versions. The framework and the Scenario Developer are published at IAVVC 2025, and the Scenario Compiler at SII 2026 (see [Publications](#publications)).
@@ -94,6 +102,118 @@ Example from the paper: a vehicle whose bounding-box centre and steering limits 
       <RearAxle maxSteering="0.0" .../>
 ```
 
+## Results
+
+The evaluation in the thesis uses 50 structurally distinct Safety Pool scenarios. For each case, the controlled concrete scenario is the compiler input and the validated, simulation-tested OpenSCENARIO file is the ground truth. General-purpose LLMs, given the same concrete scenario, wrote the complete file in a single pass without schema guidance. Averages per scenario:
+
+| Method | Tags | Values | Out-of-schema tags |
+| --- | --- | --- | --- |
+| Ground truth | 298 | 240 | 0% |
+| **Scenario Compiler** | **381** | **294** | **0%** |
+| Llama-3.1 70B | 90 | 74 | 42% |
+| DeepSeek-R1 70B | 93 | 20 | 63% |
+| Llama-3.1 8B | 67 | 41 | 73% |
+| Mistral 7B Instruct | 54 | 27 | 74% |
+
+The baselines write far fewer tags than the ground truth, and 42–74% of their tags are not defined in the XSD. The compiler writes no out-of-schema tags. It writes more tags than the ground truth because the schema traversal adds further schema-valid elements.
+
+Text-to-Code fills 43% of the required values; Code Completion raises this to 96%.
+
+Section-wise semantic scores, estimated by an LLM judge on a 0–1 scale:
+
+| Section | Coverage | Missing | Contradiction | Hallucination |
+| --- | --- | --- | --- | --- |
+| FileHeader | 1.00 | 0.00 | 0.00 | 0.00 |
+| Entities | 0.55 | 0.46 | 0.00 | 0.00 |
+| Storyboard: Init | 0.80 | 0.20 | 0.06 | 0.06 |
+| Storyboard: Story | 0.75 | 0.25 | 0.07 | 0.06 |
+| Storyboard: StopTrigger | 1.00 | 0.00 | 0.00 | 0.00 |
+
+Errors are mostly omissions rather than contradictions. Not every generated file runs in a simulator. The main causes are information from the concrete scenario that does not reach the XML, too many element instances from Text-to-Code (which leave many `UNKNOWN` values), and spatial or temporal values that the completion step cannot infer precisely. The SII 2026 paper reports the same comparison from an earlier run.
+
+## Fine-tuning
+
+The compiler uses Llama 3.1 8B adapted with LoRA to OpenSCENARIO and OpenDRIVE.
+
+**Dataset.** No public dataset aligns scenario descriptions with OpenSCENARIO and OpenDRIVE files, so one was built from simulation-ready scenarios of the Safety Pool database: 60 structurally unique scenarios and 1,800 parameterized variants. For each scenario, a base LLM wrote a concrete scenario description from the `.xosc` and `.xodr` files, following a template derived from the Scenario Developer. Every description was then checked in the esmini simulator and corrected by hand. The dataset is not included because the Safety Pool files may not be redistributed.
+
+![Dataset construction](docs/images/dataset_construction.png)
+
+`build_dataset.py` turns the description/xosc/xodr triples into instruction datasets (JSON and CSV, Alpaca columns), one for `.xosc` and one for `.xodr`:
+
+```sh
+python -m fine_tuning.build_dataset data/annotated-dataset data/datasets
+```
+
+**Training runs.** The same task was trained with different frameworks and hardware:
+
+| Run | Framework | Hardware | Files |
+| --- | --- | --- | --- |
+| LoRA, setup test on alpaca-cleaned | torchtune, single device | local workstation, 1× RTX 4090 | `torchtune/llama3_1_8b_lora_single_device.yaml` |
+| LoRA on the xosc and xodr datasets (JSON and CSV) | torchtune, distributed | JUWELS, 1 node × 4 A100 | `torchtune/llama3_1_8b_lora_distributed.yaml`, `slurm/torchtune_lora.sbatch` |
+| LoRA with DistributedDataParallel | PyTorch, PEFT | JUWELS, 2 nodes × 4 A100 | `pytorch/train.py --strategy ddp-lora` |
+| Full fine-tuning with FSDP | PyTorch FSDP | JUWELS, 2 nodes × 4 A100 | `pytorch/train.py --strategy fsdp-full` |
+| Base model vs. adapter outputs | transformers, PEFT | GPU or CPU | `pytorch/generate.py` |
+
+LoRA settings: rank 8, alpha 16, no dropout, adapters on `q_proj` and `v_proj`; AdamW with learning rate 3e-4 and weight decay 0.01, cosine schedule with 100 warm-up steps, bf16 and activation checkpointing. The `.xosc` model was trained for 10 epochs with gradient accumulation 16, the `.xodr` model for 50 epochs without accumulation. In the `.xodr` run the mean training loss per epoch fell from 1.10 to 0.05:
+
+![Training loss of the .xodr run](docs/images/training_loss.png)
+
+On JUWELS the jobs run in the environment prepared under [Running on HPC](#running-on-hpc-juwels-booster):
+
+```sh
+# torchtune, one node with 4 GPUs (extra arguments are torchtune overrides)
+export BASE_MODEL=$PROJECT/models/Llama-3.1-8B DATA_DIR=data/datasets FT_ENV=$PROJECT/$USER/envs/finetune
+TARGET=xosc FORMAT=json sbatch fine_tuning/slurm/torchtune_lora.sbatch
+TARGET=xodr sbatch fine_tuning/slurm/torchtune_lora.sbatch epochs=50 gradient_accumulation_steps=1
+
+# plain PyTorch on 2 nodes x 4 GPUs
+STRATEGY=fsdp-full sbatch fine_tuning/slurm/pytorch_multinode.sbatch --data data/datasets/xosc_dataset.json --epochs 10 --bf16
+
+# compare the base model with an adapter
+python -m fine_tuning.pytorch.generate --model $BASE_MODEL --adapter checkpoints/model-best \
+  --target xosc --inputs data/annotated-dataset/description --out outputs/xosc
+```
+
+The PyTorch training builds each example as prompt plus target in one sequence and computes the loss on the target only. To use a fine-tuned checkpoint in the compiler, import the merged model into Ollama with [fine_tuning/ollama/Modelfile](fine_tuning/ollama/Modelfile) and pass its name with `--model`.
+
+## Running on HPC (JUWELS Booster)
+
+The benchmarks, the fine-tuning and the large-model inference ran on the JUWELS Booster module at the Jülich Supercomputing Centre (JSC). A Booster node has four NVIDIA A100 GPUs with 40 GB each (NVLink), 48 CPU cores (2× AMD EPYC 7402) and four InfiniBand HDR200 adapters.
+
+| Job | Script | Resources | Runs |
+| --- | --- | --- | --- |
+| Compiler benchmark | `hpc/juwels/compiler_benchmark.sbatch` | 1 node, 4 GPUs | Ollama server and the generation or completion loop |
+| LoRA fine-tuning | `fine_tuning/slurm/torchtune_lora.sbatch` | 1 node, 4 GPUs | torchtune `lora_finetune_distributed` |
+| PyTorch fine-tuning | `fine_tuning/slurm/pytorch_multinode.sbatch` | 2 nodes, 8 GPUs | DDP with LoRA, or FSDP full fine-tuning |
+| 405B inference | `hpc/juwels/vllm_multinode.sbatch` | 8 nodes, 32 GPUs | vLLM serving Llama-3.1-405B |
+
+Compute nodes have no internet access, so environments and models are prepared on a login node:
+
+```sh
+jutil env activate -p <project>        # sets $PROJECT, $SCRATCH and the Slurm account
+bash hpc/juwels/setup.sh "llama3.1:latest llama3.1:70b"    # venv, Ollama binary, models
+bash fine_tuning/setup_env.sh "$PROJECT/$USER/envs/finetune"
+bash hpc/juwels/vllm_env.sh
+```
+
+Jobs are submitted from the repository root:
+
+```sh
+sbatch hpc/juwels/compiler_benchmark.sbatch generation scenarios/ results/gen
+sbatch hpc/juwels/compiler_benchmark.sbatch completion results/gen scenarios/
+```
+
+Configuration details:
+
+- **Storage.** `$HOME` has a small quota. The Ollama binary and models (`OLLAMA_MODELS`), Python environments, model weights and checkpoints are kept in project or scratch storage (`hpc/juwels/env.sh`).
+- **Offline compute nodes.** Jobs set `HF_HUB_OFFLINE`, `HF_DATASETS_OFFLINE` and `TRANSFORMERS_OFFLINE`. Weights & Biases logs in offline mode, and `fine_tuning/slurm/wandb_sync.sh` uploads the runs from a login node.
+- **Ollama on a GPU node.** One Ollama server per node with `CUDA_VISIBLE_DEVICES=0,1,2,3` and `OLLAMA_SCHED_SPREAD=1`, so a 70B model is spread over all four GPUs. The compiler's LLM server runs next to it. `nvidia-smi` writes GPU utilization and memory every 5 s to a CSV file.
+- **Multi-node rendezvous.** The first node of the allocation is the rendezvous host. On JSC systems the hostname with the suffix `i` resolves to the InfiniBand interface; `MASTER_ADDR` is set to that address, and `NCCL_SOCKET_IFNAME=ib0` and `GLOO_SOCKET_IFNAME=ib0` keep NCCL and Gloo on InfiniBand. `srun --cpu_bind=none` starts one `torchrun_jsc` agent per node (JSC's patched torchrun) with c10d rendezvous, `--nproc_per_node=gpu` and `is_host` set on node 0. `SRUN_CPUS_PER_TASK` passes the 48 cores of a task on to `srun`.
+- **DDP and FSDP.** `--strategy ddp-lora` keeps a full model copy on every GPU and trains LoRA adapters only. `--strategy fsdp-full` trains all 8B parameters, sharded per `LlamaDecoderLayer` across 8 GPUs, optionally in bf16 mixed precision. The process group uses Gloo for CPU tensors and NCCL for GPU tensors; for saving, the full state dict is gathered on rank 0 with CPU offload.
+- **vLLM on 8 nodes.** Llama-3.1-405B in fp16 (about 810 GB of weights) is served on 32 A100s: tensor parallelism 4 inside a node over NVLink and pipeline parallelism 8 across nodes over InfiniBand. Rank 0 exposes the OpenAI-compatible API on port 8000, the other ranks run headless. The job waits for `/health`, sends a test request and stops all ranks through a shared stop file. The environment uses the JSC module stack (`Stages/2024`, Python 3.11.3, CUDA 12).
+- **Partitions.** `booster` for full runs, `develbooster` for short tests.
+
 ## Repository layout
 
 ```
@@ -179,120 +299,6 @@ python -m scenario_compiler metrics results/gen --xsd schemas/OpenSCENARIO_1_3_1
 ```
 
 Every scenario (`.txt` or `.json`) is compiled several times per model to capture the run-to-run variance of the LLM. Results are stored as `<model>/<format>/<scenario>/NN.incomplete.xosc`, `NN.xosc` and `NN.log`.
-
-## Running on HPC (JUWELS Booster)
-
-The benchmarks, the fine-tuning and the large-model inference ran on the JUWELS Booster module at the Jülich Supercomputing Centre (JSC). A Booster node has four NVIDIA A100 GPUs with 40 GB each (NVLink), 48 CPU cores (2× AMD EPYC 7402) and four InfiniBand HDR200 adapters.
-
-| Job | Script | Resources | Runs |
-| --- | --- | --- | --- |
-| Compiler benchmark | `hpc/juwels/compiler_benchmark.sbatch` | 1 node, 4 GPUs | Ollama server and the generation or completion loop |
-| LoRA fine-tuning | `fine_tuning/slurm/torchtune_lora.sbatch` | 1 node, 4 GPUs | torchtune `lora_finetune_distributed` |
-| PyTorch fine-tuning | `fine_tuning/slurm/pytorch_multinode.sbatch` | 2 nodes, 8 GPUs | DDP with LoRA, or FSDP full fine-tuning |
-| 405B inference | `hpc/juwels/vllm_multinode.sbatch` | 8 nodes, 32 GPUs | vLLM serving Llama-3.1-405B |
-
-Compute nodes have no internet access, so environments and models are prepared on a login node:
-
-```sh
-jutil env activate -p <project>        # sets $PROJECT, $SCRATCH and the Slurm account
-bash hpc/juwels/setup.sh "llama3.1:latest llama3.1:70b"    # venv, Ollama binary, models
-bash fine_tuning/setup_env.sh "$PROJECT/$USER/envs/finetune"
-bash hpc/juwels/vllm_env.sh
-```
-
-Jobs are submitted from the repository root:
-
-```sh
-sbatch hpc/juwels/compiler_benchmark.sbatch generation scenarios/ results/gen
-sbatch hpc/juwels/compiler_benchmark.sbatch completion results/gen scenarios/
-```
-
-Configuration details:
-
-- **Storage.** `$HOME` has a small quota. The Ollama binary and models (`OLLAMA_MODELS`), Python environments, model weights and checkpoints are kept in project or scratch storage (`hpc/juwels/env.sh`).
-- **Offline compute nodes.** Jobs set `HF_HUB_OFFLINE`, `HF_DATASETS_OFFLINE` and `TRANSFORMERS_OFFLINE`. Weights & Biases logs in offline mode, and `fine_tuning/slurm/wandb_sync.sh` uploads the runs from a login node.
-- **Ollama on a GPU node.** One Ollama server per node with `CUDA_VISIBLE_DEVICES=0,1,2,3` and `OLLAMA_SCHED_SPREAD=1`, so a 70B model is spread over all four GPUs. The compiler's LLM server runs next to it. `nvidia-smi` writes GPU utilization and memory every 5 s to a CSV file.
-- **Multi-node rendezvous.** The first node of the allocation is the rendezvous host. On JSC systems the hostname with the suffix `i` resolves to the InfiniBand interface; `MASTER_ADDR` is set to that address, and `NCCL_SOCKET_IFNAME=ib0` and `GLOO_SOCKET_IFNAME=ib0` keep NCCL and Gloo on InfiniBand. `srun --cpu_bind=none` starts one `torchrun_jsc` agent per node (JSC's patched torchrun) with c10d rendezvous, `--nproc_per_node=gpu` and `is_host` set on node 0. `SRUN_CPUS_PER_TASK` passes the 48 cores of a task on to `srun`.
-- **DDP and FSDP.** `--strategy ddp-lora` keeps a full model copy on every GPU and trains LoRA adapters only. `--strategy fsdp-full` trains all 8B parameters, sharded per `LlamaDecoderLayer` across 8 GPUs, optionally in bf16 mixed precision. The process group uses Gloo for CPU tensors and NCCL for GPU tensors; for saving, the full state dict is gathered on rank 0 with CPU offload.
-- **vLLM on 8 nodes.** Llama-3.1-405B in fp16 (about 810 GB of weights) is served on 32 A100s: tensor parallelism 4 inside a node over NVLink and pipeline parallelism 8 across nodes over InfiniBand. Rank 0 exposes the OpenAI-compatible API on port 8000, the other ranks run headless. The job waits for `/health`, sends a test request and stops all ranks through a shared stop file. The environment uses the JSC module stack (`Stages/2024`, Python 3.11.3, CUDA 12).
-- **Partitions.** `booster` for full runs, `develbooster` for short tests.
-
-## Fine-tuning
-
-The compiler uses Llama 3.1 8B adapted with LoRA to OpenSCENARIO and OpenDRIVE.
-
-**Dataset.** No public dataset aligns scenario descriptions with OpenSCENARIO and OpenDRIVE files, so one was built from simulation-ready scenarios of the Safety Pool database. For each scenario, a base LLM wrote a concrete scenario description from the `.xosc` and `.xodr` files, following a template derived from the Scenario Developer. Every description was then checked in the esmini simulator and corrected by hand. The dataset is not included because the Safety Pool files may not be redistributed.
-
-<!-- Figure: add docs/images/dataset_construction.png (SII 2026 paper, Fig. 4) and uncomment.
-![Dataset construction](docs/images/dataset_construction.png)
--->
-
-`build_dataset.py` turns the description/xosc/xodr triples into instruction datasets (JSON and CSV, Alpaca columns), one for `.xosc` and one for `.xodr`:
-
-```sh
-python -m fine_tuning.build_dataset data/annotated-dataset data/datasets
-```
-
-**Training runs.** The same task was trained with different frameworks and hardware:
-
-| Run | Framework | Hardware | Files |
-| --- | --- | --- | --- |
-| LoRA, setup test on alpaca-cleaned | torchtune, single device | workstation, 1× RTX 4090 | `torchtune/llama3_1_8b_lora_single_device.yaml` |
-| LoRA on the xosc and xodr datasets (JSON and CSV) | torchtune, distributed | JUWELS, 1 node × 4 A100 | `torchtune/llama3_1_8b_lora_distributed.yaml`, `slurm/torchtune_lora.sbatch` |
-| LoRA with DistributedDataParallel | PyTorch, PEFT | JUWELS, 2 nodes × 4 A100 | `pytorch/train.py --strategy ddp-lora` |
-| Full fine-tuning with FSDP | PyTorch FSDP | JUWELS, 2 nodes × 4 A100 | `pytorch/train.py --strategy fsdp-full` |
-| Base model vs. adapter outputs | transformers, PEFT | GPU or CPU | `pytorch/generate.py` |
-
-LoRA settings: rank 8, alpha 16, no dropout, adapters on `q_proj` and `v_proj`; AdamW with learning rate 3e-4 and weight decay 0.01, cosine schedule with 100 warm-up steps, bf16 and activation checkpointing. The `.xosc` model was trained for 10 epochs with gradient accumulation 16, the `.xodr` model for 50 epochs without accumulation. In the 50-epoch `.xodr` run the training loss fell from 1.26 to about 0.04.
-
-<!-- Figure: add docs/images/training_loss.png (W&B training loss of the xodr run) and uncomment.
-![Training loss](docs/images/training_loss.png)
--->
-
-```sh
-# torchtune, one node with 4 GPUs (extra arguments are torchtune overrides)
-export BASE_MODEL=$PROJECT/models/Llama-3.1-8B DATA_DIR=data/datasets FT_ENV=$PROJECT/$USER/envs/finetune
-TARGET=xosc FORMAT=json sbatch fine_tuning/slurm/torchtune_lora.sbatch
-TARGET=xodr sbatch fine_tuning/slurm/torchtune_lora.sbatch epochs=50 gradient_accumulation_steps=1
-
-# plain PyTorch on 2 nodes x 4 GPUs
-STRATEGY=fsdp-full sbatch fine_tuning/slurm/pytorch_multinode.sbatch --data data/datasets/xosc_dataset.json --epochs 10 --bf16
-
-# compare the base model with an adapter
-python -m fine_tuning.pytorch.generate --model $BASE_MODEL --adapter checkpoints/model-best \
-  --target xosc --inputs data/annotated-dataset/description --out outputs/xosc
-```
-
-The PyTorch training builds each example as prompt plus target in one sequence and computes the loss on the target only. To use a fine-tuned checkpoint in the compiler, import the merged model into Ollama with [fine_tuning/ollama/Modelfile](fine_tuning/ollama/Modelfile) and pass its name with `--model`.
-
-## Results
-
-The evaluation in the thesis uses 50 structurally distinct Safety Pool scenarios. For each case, the controlled concrete scenario is the compiler input and the validated, simulation-tested OpenSCENARIO file is the ground truth. General-purpose LLMs, given the same concrete scenario, wrote the complete file in a single pass without schema guidance. Averages per scenario:
-
-| Method | Tags | Values | Out-of-schema tags |
-| --- | --- | --- | --- |
-| Ground truth | 298 | 240 | 0% |
-| **Scenario Compiler** | **381** | **294** | **0%** |
-| Llama-3.1 70B | 90 | 74 | 42% |
-| DeepSeek-R1 70B | 93 | 20 | 63% |
-| Llama-3.1 8B | 67 | 41 | 73% |
-| Mistral 7B Instruct | 54 | 27 | 74% |
-
-The baselines write far fewer tags than the ground truth, and 42–74% of their tags are not defined in the XSD. The compiler writes no out-of-schema tags. It writes more tags than the ground truth because the schema traversal adds further schema-valid elements.
-
-Text-to-Code fills 43% of the required values; Code Completion raises this to 96%.
-
-Section-wise semantic scores, estimated by an LLM judge on a 0–1 scale:
-
-| Section | Coverage | Missing | Contradiction | Hallucination |
-| --- | --- | --- | --- | --- |
-| FileHeader | 1.00 | 0.00 | 0.00 | 0.00 |
-| Entities | 0.55 | 0.46 | 0.00 | 0.00 |
-| Storyboard: Init | 0.80 | 0.20 | 0.06 | 0.06 |
-| Storyboard: Story | 0.75 | 0.25 | 0.07 | 0.06 |
-| Storyboard: StopTrigger | 1.00 | 0.00 | 0.00 | 0.00 |
-
-Errors are mostly omissions rather than contradictions. Not every generated file runs in a simulator. The main causes are information from the concrete scenario that does not reach the XML, too many element instances from Text-to-Code (which leave many `UNKNOWN` values), and spatial or temporal values that the completion step cannot infer precisely. The SII 2026 paper reports the same comparison from an earlier run.
 
 ## Tests
 
