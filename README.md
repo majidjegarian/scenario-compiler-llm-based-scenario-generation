@@ -1,5 +1,17 @@
 # Scenario Compiler for LLM-Based Scenario Generation (ASAM OpenSCENARIO)
 
+[![tests](https://github.com/majidjegarian/scenario-compiler-llm-based-scenario-generation/actions/workflows/tests.yml/badge.svg)](https://github.com/majidjegarian/scenario-compiler-llm-based-scenario-generation/actions/workflows/tests.yml)
+[![python: 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![paper: SII 2026](https://img.shields.io/badge/paper-SII%202026-b31b1b)](https://doi.org/10.1109/SII64115.2026.11404441)
+
+[![PyTorch: DDP | FSDP](https://img.shields.io/badge/PyTorch-DDP%20%7C%20FSDP-EE4C2C?logo=pytorch&logoColor=white)](#fine-tuning)
+[![fine-tuning: LoRA | PEFT | torchtune](https://img.shields.io/badge/fine--tuning-LoRA%20%7C%20PEFT%20%7C%20torchtune-FFD21E?logo=huggingface)](#fine-tuning)
+[![vLLM: Llama 3.1 405B, multi-node](https://img.shields.io/badge/vLLM-Llama%203.1%20405B%2C%20multi--node-30A2FF)](#running-on-hpc-juwels-booster)
+[![HPC: Slurm | 32× A100](https://img.shields.io/badge/HPC-Slurm%20%7C%2032%C3%97%20A100-76B900?logo=nvidia&logoColor=white)](#running-on-hpc-juwels-booster)
+[![LLM: Llama 3.1 8B | 70B](https://img.shields.io/badge/LLM-Llama%203.1%208B%20%7C%2070B-0467DF?logo=meta&logoColor=white)](#results)
+[![ASAM: OpenSCENARIO | OpenDRIVE](https://img.shields.io/badge/ASAM-OpenSCENARIO%20%7C%20OpenDRIVE-555)](#how-it-works)
+
 Compiles a concrete driving scenario written in natural language into a schema-compliant ASAM OpenSCENARIO file, using schema-guided parsing and a fine-tuned LLM.
 
 ## Highlights
@@ -16,7 +28,7 @@ This repository is a component of my PhD thesis at the Institute of Product Engi
 
 ![Framework overview](docs/images/framework_overview.png)
 
-This repository contains the **Scenario Compiler**, the last module of the framework. It turns the concrete scenario from the Scenario Developer into an executable OpenSCENARIO file. It also contains the fine-tuning of the LLM used by the compiler and the scripts that run both on the JUWELS supercomputer. The retrieval subsystem used by the Scenario Developer is in [rag-pipeline-llm-based-scenario-generation](https://github.com/majidjegarian/rag-pipeline-llm-based-scenario-generation), and its evaluation in [rag-evaluation-pipeline-llm-based-scenario-generation](https://github.com/majidjegarian/rag-evaluation-pipeline-llm-based-scenario-generation).
+This repository contains the **Scenario Compiler**, the last module of the framework. It turns the concrete scenario from the Scenario Developer into an executable OpenSCENARIO file. It also contains the fine-tuning of the LLM used by the compiler and the scripts that run both on the JUWELS supercomputer. The retrieval subsystem used by the Scenario Developer is in [rag-pipeline-llm-based-scenario-generation](https://github.com/majidjegarian/rag-pipeline-llm-based-scenario-generation), and its evaluation in [rag-evaluation-pipeline-llm-based-scenario-generation](https://github.com/majidjegarian/rag-evaluation-pipeline-llm-based-scenario-generation). The Chatbot and Scenario Designer are in [scenario-designer-llm-based-scenario-generation](https://github.com/majidjegarian/scenario-designer-llm-based-scenario-generation).
 
 > **Why this repository is new:** the main thesis project is confidential and hosted on a private Git server. This repository and other components were prepared separately for public access, so their commit history starts recently.
 
