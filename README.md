@@ -294,18 +294,6 @@ Section-wise semantic scores, estimated by an LLM judge on a 0–1 scale:
 
 Errors are mostly omissions rather than contradictions. Not every generated file runs in a simulator. The main causes are information from the concrete scenario that does not reach the XML, too many element instances from Text-to-Code (which leave many `UNKNOWN` values), and spatial or temporal values that the completion step cannot infer precisely. The SII 2026 paper reports the same comparison from an earlier run.
 
-## Notes on this version
-
-This is a cleaned-up version of the research code; the results above were produced with the research version, so new runs can differ. Behavioral changes:
-
-- Re-asks repeat the original question. The LLM server is stateless, so a bare correction had no context.
-- Attribute values of built-in types are checked against their type, as described in the thesis; before, only empty answers were rejected.
-- Code Completion queries the model again on invalid answers, the `vet` strategy now edits values, and `vet+fill` chains both strategies.
-- The keyword index points to the expanded occurrence of an element, so the hint with its possible children is always available.
-- The scenario reaches the model as plain text, and every retry loop is bounded.
-
-Approaches tried during development and not included here: detecting XSD element names in descriptions with regular expressions, prompting, and Llama-3.1-8B embeddings with FAISS search; and a schema-guided JSON formatter that let the LLM fill a JSON skeleton of the XSD level by level.
-
 ## Tests
 
 ```sh
