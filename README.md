@@ -344,7 +344,9 @@ The thesis framework is described in the following papers. If you use this work,
 
 ## Acknowledgments
 
-Amir K. Esfahani, co-author of the SII 2026 paper, contributed substantially to the implementation. The computing time was provided by the Gauss Centre for Supercomputing e.V. ([www.gauss-centre.eu](https://www.gauss-centre.eu)) through the John von Neumann Institute for Computing (NIC) on the GCS Supercomputer JUWELS at the Jülich Supercomputing Centre (JSC).
+I would like to acknowledge my PhD supervisor, [Univ.-Prof. Dr.-Ing. Tobias Düser](https://www.ipek.kit.edu/21_10602.php), for his guidance and support. I also thank Amir K. Esfahani for his contributions to this project as my student research assistant (HiWi). 
+
+The computing time was provided by the Gauss Centre for Supercomputing e.V. ([www.gauss-centre.eu](https://www.gauss-centre.eu)) through the John von Neumann Institute for Computing (NIC) on the GCS Supercomputer JUWELS at the Jülich Supercomputing Centre (JSC).
 
 ## License
 
